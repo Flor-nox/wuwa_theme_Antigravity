@@ -1,0 +1,61 @@
+Dream Pivot Collection（梦枢心相） — Wuthering Waves Theme & Optical Suite
+Copyright (C) 2026 Flor-nox (https://github.com/Flor-nox/wuwa_theme_Antigravity)
+
+================================================================================
+1. LICENSE & GPL-3.0 ATTRIBUTION
+================================================================================
+
+This repository includes an optional modular runtime enhancement suite under
+`themes/resonators/xin/dream-pivot-collection/runtime/` which references
+architectural patterns, optical glass design tokens, and the MIT-licensed
+Chinese localization dictionary bundled by Obsidian Prism.
+
+Accordingly, this software distribution is licensed under the GNU General
+Public License v3.0 (GPL-3.0-only). See `LICENSE` for the full license text.
+
+================================================================================
+2. UPSTREAM OPEN-SOURCE REFERENCES & CREDITS
+================================================================================
+
+1. Obsidian Prism (黑曜棱镜)
+   - Author:  RMvdesi (@RMvdesi)
+   - Source:  https://github.com/RMvdesi/obsidian-prism
+   - License: GPL-3.0-only (with Section 7 attribution requirements)
+   - Usage:   Reference for optical glass aesthetics (frosted blur, prism rim
+              gradients, ambient aura, smoked card surfaces), CDP port
+              discovery (`DevToolsActivePort`), and 4-layer auto-yield i18n
+              isolation design. Re-architected and restyled specifically for
+              Dream Pivot Mystic Violet & Golden Amber palettes (2026-12-21).
+   - Non-Endorsement: Dream Pivot Collection is an independent community
+     theme project and is NOT an official release of Obsidian Prism or
+     endorsed by RMvdesi.
+
+2. yiheng8023/antigravity-chinese (v3.3.63)
+   - Author:  Antigravity Chinese Localization Contributors
+   - Source:  https://github.com/yiheng8023/antigravity-chinese
+   - License: MIT License (compatible with GPL-3.0-only)
+   - Usage:   Upstream `zh-CN` dictionary source included as
+              `runtime/modules/i18n-dict-zh-CN.json` (copied unchanged from
+              Obsidian Prism's `vendor/host-i18n/zh-CN.json`, 2026-12-21).
+
+Additional upstream MIT component notices preserved from Obsidian Prism are
+retained verbatim in `THIRD_PARTY_NOTICES.md`.
+
+================================================================================
+3. ARTWORK & TRADEMARK NOTICE
+================================================================================
+
+Wallpaper artwork in `dream-pivot-collection/assets/` originates from the
+Wuthering Waves (《鸣潮》) official Bilibili post on 2026-10-04
+(`©KURO GAMES ALL RIGHTS RESERVED`). Artwork is NOT covered by the GPL-3.0
+code license and is included strictly for personal non-commercial theme preview.
+This project is not affiliated with Kuro Games or Google LLC.
+
+================================================================================
+4. MODIFICATION LOG
+================================================================================
+
+- 2026-12-21: Initial Dream Pivot Collection dual-preset theme, modular
+  isolated runtime (`priorityShield`, `optics`, `wallpaperEnhance`, `hostI18n`,
+  `quickPanel`), GPL-3.0 compliance notices, and Obsidian Prism coexistence
+  shield.

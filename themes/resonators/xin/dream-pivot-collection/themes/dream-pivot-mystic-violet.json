@@ -46,7 +46,7 @@
     "home": {
       "src": "assets/mystic-violet.jpg",
       "rendering": "auto",
-      "opacity": 0.2
+      "opacity": 0.55
     },
     "chat": {
       "src": "assets/mystic-violet.jpg",

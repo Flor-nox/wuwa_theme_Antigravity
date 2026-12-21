@@ -42,9 +42,11 @@ foreach ($m in $manifests) {
   New-Item -ItemType Directory -Force -Path $dstDir | Out-Null
   Copy-Item -Path $m.FullName -Destination $dstDir -Force
 
-  $readme = Join-Path $srcDir 'README.md'
-  if (Test-Path $readme) {
-    Copy-Item -Path $readme -Destination $dstDir -Force
+  foreach ($docFile in @('README.md', 'LICENSE', 'NOTICE', 'THIRD_PARTY_NOTICES.md')) {
+    $p = Join-Path $srcDir $docFile
+    if (Test-Path $p) {
+      Copy-Item -Path $p -Destination $dstDir -Force
+    }
   }
 
   foreach ($sub in @('themes', 'assets')) {
@@ -56,7 +58,28 @@ foreach ($m in $manifests) {
     }
   }
 
+  $rtSrc = Join-Path $srcDir 'runtime'
+  $rtDst = Join-Path $dstDir 'runtime'
+  if (Test-Path $rtSrc) {
+    $existingCfg = $null
+    $dstCfgPath = Join-Path $rtDst 'config.json'
+    if (Test-Path $dstCfgPath) {
+      $existingCfg = Get-Content $dstCfgPath -Raw -Encoding UTF8
+    }
+    if (Test-Path $rtDst) { Remove-Item -Path $rtDst -Recurse -Force }
+    Copy-Item -Path $rtSrc -Destination $rtDst -Recurse -Force
+    if ($existingCfg) {
+      $utf8NoBom = New-Object System.Text.UTF8Encoding $false
+      [System.IO.File]::WriteAllText($dstCfgPath, $existingCfg, $utf8NoBom)
+    } elseif (Test-Path (Join-Path $rtDst 'config.example.json')) {
+      Copy-Item -Path (Join-Path $rtDst 'config.example.json') -Destination $dstCfgPath -Force
+    }
+  }
+
   Write-Host "Installed: $dirName -> $dstDir" -ForegroundColor Green
+  if (Test-Path $rtDst) {
+    Write-Host "  Optional isolated runtime ready at: $rtDst\dream-pivot-ctl.mjs"
+  }
 }
 
 Write-Host ""

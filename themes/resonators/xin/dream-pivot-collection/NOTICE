@@ -1,0 +1,17 @@
+Dream Pivot Collection（梦枢心相） — Wuthering Waves Theme & Optical Suite
+Copyright (C) 2026 Flor-nox (https://github.com/Flor-nox/wuwa_theme_Antigravity)
+
+Built upon / referencing:
+  - Obsidian Prism (https://github.com/RMvdesi/obsidian-prism) by @RMvdesi
+    License: GPL-3.0-only (Section 7 attribution preserved)
+    Referenced for optical glass aesthetics, DevToolsActivePort CDP discovery,
+    and external i18n auto-yield isolation design. Modified & restyled for
+    Dream Pivot palettes on 2026-12-21.
+  - yiheng8023/antigravity-chinese v3.3.63 (https://github.com/yiheng8023/antigravity-chinese)
+    License: MIT License (GPL-3.0 compatible)
+    Dictionary source preserved verbatim at `runtime/modules/i18n-dict-zh-CN.json`.
+
+See `LICENSE` (GPL-3.0-only) and `THIRD_PARTY_NOTICES.md` for complete legal
+notices. Artwork originates from Wuthering Waves (《鸣潮》) official Bilibili
+post on 2026-10-04 (©KURO GAMES ALL RIGHTS RESERVED) and is excluded from the
+GPL-3.0 code license.

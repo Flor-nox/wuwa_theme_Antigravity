@@ -1,0 +1,27 @@
+{
+  "enabled": true,
+  "activePreset": "auto",
+  "modules": {
+    "priorityShield": true,
+    "optics": true,
+    "wallpaperEnhance": true,
+    "hostI18n": true,
+    "quickPanel": true
+  },
+  "wallpaper": {
+    "homeOpacity": 0.55,
+    "chatOpacity": 0.22,
+    "chatBlurPx": 0
+  },
+  "optics": {
+    "glassBlurPx": 16,
+    "rimGlow": true,
+    "ambientAura": true,
+    "smoothMotion": true,
+    "intensity": 0.72
+  },
+  "i18n": {
+    "locale": "zh-CN",
+    "yieldToExternal": true
+  }
+}

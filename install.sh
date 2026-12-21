@@ -35,15 +35,31 @@ while IFS= read -r manifest; do
   dst_dir="${PLUGINS_ROOT}/${dir_name}"
   mkdir -p "${dst_dir}"
   cp -f "${manifest}" "${dst_dir}/"
-  if [[ -f "${src_dir}/README.md" ]]; then
-    cp -f "${src_dir}/README.md" "${dst_dir}/"
-  fi
+  for doc in README.md LICENSE NOTICE THIRD_PARTY_NOTICES.md; do
+    if [[ -f "${src_dir}/${doc}" ]]; then
+      cp -f "${src_dir}/${doc}" "${dst_dir}/"
+    fi
+  done
   for sub in themes assets; do
     if [[ -d "${src_dir}/${sub}" ]]; then
       rm -rf "${dst_dir}/${sub}"
       cp -R "${src_dir}/${sub}" "${dst_dir}/${sub}"
     fi
   done
+  if [[ -d "${src_dir}/runtime" ]]; then
+    backup_cfg=""
+    if [[ -f "${dst_dir}/runtime/config.json" ]]; then
+      backup_cfg="$(mktemp)"
+      cp -f "${dst_dir}/runtime/config.json" "${backup_cfg}"
+    fi
+    rm -rf "${dst_dir}/runtime"
+    cp -R "${src_dir}/runtime" "${dst_dir}/runtime"
+    if [[ -n "${backup_cfg}" ]]; then
+      mv -f "${backup_cfg}" "${dst_dir}/runtime/config.json"
+    elif [[ -f "${dst_dir}/runtime/config.example.json" ]]; then
+      cp -f "${dst_dir}/runtime/config.example.json" "${dst_dir}/runtime/config.json"
+    fi
+  fi
   echo "Installed: ${dir_name} -> ${dst_dir}"
   FOUND=1
 done < <(find "${THEMES_ROOT}" -type f -name "plugin.json" | sort)
