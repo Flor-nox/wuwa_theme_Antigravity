@@ -21,8 +21,18 @@
   const PALETTES = {
     violet: {
       rgb: '20, 21, 38',
-      cardRgb: '29, 31, 54',
-      sidebarRgb: '16, 17, 32',
+      cardRgb: '35, 37, 68',
+      sidebarRgb: '27, 29, 54',
+      // Artwork-matched tonal gradients sampled from 心-暗光.jpg outer edges:
+      // Top twilight indigo -> Mid velvet slate -> Bottom misty wisteria-lavender
+      sbLeftGrad: 'linear-gradient(175deg, rgba(22, 26, 52, 0.90) 0%, rgba(32, 34, 66, 0.86) 54%, rgba(62, 54, 96, 0.80) 100%)',
+      sbRightGrad: 'linear-gradient(185deg, rgba(18, 22, 48, 0.90) 0%, rgba(32, 34, 66, 0.86) 54%, rgba(72, 59, 108, 0.80) 100%)',
+      sbEdge: 'rgba(216, 164, 232, 0.22)',
+      sbRowHover: 'rgba(181, 184, 232, 0.11)',
+      sbRowSelected: 'linear-gradient(90deg, rgba(232, 106, 120, 0.22), rgba(156, 200, 255, 0.08))',
+      sbRowSelectedBorder: 'rgba(232, 106, 120, 0.38)',
+      sbInputBg: 'rgba(16, 19, 39, 0.56)',
+      sbSectionFg: 'rgba(210, 213, 240, 0.72)',
       // Localized prism refraction stops (Crimson -> Lavender -> Ice-Blue)
       c1: '#E86A78',
       c2: '#D39BF2',
@@ -34,8 +44,18 @@
     },
     amber: {
       rgb: '26, 22, 20',
-      cardRgb: '38, 32, 28',
-      sidebarRgb: '20, 17, 15',
+      cardRgb: '51, 43, 37',
+      sidebarRgb: '42, 36, 32',
+      // Artwork-matched tonal gradients sampled from 心-暖光.jpg outer edges:
+      // Top warm ink-slate -> Mid smoked walnut-taupe -> Bottom antique sandstone-bronze
+      sbLeftGrad: 'linear-gradient(175deg, rgba(36, 33, 33, 0.91) 0%, rgba(52, 45, 39, 0.87) 54%, rgba(88, 72, 58, 0.82) 100%)',
+      sbRightGrad: 'linear-gradient(185deg, rgba(32, 29, 30, 0.91) 0%, rgba(52, 45, 39, 0.87) 54%, rgba(98, 80, 62, 0.82) 100%)',
+      sbEdge: 'rgba(240, 182, 89, 0.24)',
+      sbRowHover: 'rgba(240, 182, 89, 0.11)',
+      sbRowSelected: 'linear-gradient(90deg, rgba(240, 182, 89, 0.24), rgba(158, 202, 160, 0.08))',
+      sbRowSelectedBorder: 'rgba(240, 182, 89, 0.42)',
+      sbInputBg: 'rgba(26, 22, 19, 0.56)',
+      sbSectionFg: 'rgba(236, 224, 208, 0.74)',
       // Localized prism refraction stops (Amber Gold -> Champagne -> Sage Jade)
       c1: '#F0B659',
       c2: '#F7D28B',
@@ -107,6 +127,15 @@
       `  --dp-c1: ${p.c1};`,
       `  --dp-c2: ${p.c2};`,
       `  --dp-c3: ${p.c3};`,
+      // Harmonized artwork-matched gradients for BOTH left & right sidebars (replaces flat black slabs)
+      `  --dp-sb-left: ${p.sbLeftGrad};`,
+      `  --dp-sb-right: ${p.sbRightGrad};`,
+      `  --dp-sb-edge: ${p.sbEdge};`,
+      `  --dp-sb-hover: ${p.sbRowHover};`,
+      `  --dp-sb-sel: ${p.sbRowSelected};`,
+      `  --dp-sb-sel-bd: ${p.sbRowSelectedBorder};`,
+      `  --dp-sb-input: ${p.sbInputBg};`,
+      `  --dp-sb-sec-fg: ${p.sbSectionFg};`,
       '}',
       // Outer wrapper stays 100% transparent — no double frame, no color jump
       'html[data-dream-pivot-active="1"][data-dream-pivot-optics="1"] .surface-composer {',
@@ -136,10 +165,46 @@
       '  border: 1px solid var(--dp-hairline) !important;',
       '  box-shadow: none !important;',
       '}',
-      // Clean translucent sidebar
-      'html[data-dream-pivot-active="1"][data-dream-pivot-optics="1"] aside.bg-sidebar,',
-      'html[data-dream-pivot-active="1"][data-dream-pivot-optics="1"] [data-testid="conversation-list-sidebar"] {',
-      '  background: var(--dp-sidebar-bg) !important;',
+      // Left Sidebar outer surface: seamless twilight/sandstone gradient echoing the artwork's outer edge
+      'html[data-dream-pivot-active="1"][data-dream-pivot-optics="1"] [data-testid="sidebar-split"] > div:first-child > .bg-sidebar,',
+      'html[data-dream-pivot-active="1"][data-dream-pivot-optics="1"] [data-testid="sidebar-split"] > div:first-child > div.flex-col {',
+      '  background: var(--dp-sb-left) !important;',
+      '  box-shadow: inset -1px 0 0 var(--dp-sb-edge) !important;',
+      '}',
+      // Right Aux Sidebar outer surface: mirror gradient echoing right edge of the artwork (inset hairline disappears when collapsed)
+      'html[data-dream-pivot-active="1"][data-dream-pivot-optics="1"] [data-testid="aux-pane-split"] > div:last-child,',
+      'html[data-dream-pivot-active="1"][data-dream-pivot-optics="1"] [data-testid="aux-pane-split"] > div:last-child .bg-sidebar {',
+      '  background: var(--dp-sb-right) !important;',
+      '  box-shadow: inset 1px 0 0 var(--dp-sb-edge) !important;',
+      '}',
+      // Clear inner opaque slab headers inside BOTH sidebars so the gradient flows continuously
+      'html[data-dream-pivot-active="1"][data-dream-pivot-optics="1"] [data-testid="conversation-list-sidebar"],',
+      'html[data-dream-pivot-active="1"][data-dream-pivot-optics="1"] [data-testid="conversation-list-sidebar"] .bg-sidebar,',
+      'html[data-dream-pivot-active="1"][data-dream-pivot-optics="1"] [data-testid="conversation-list-sidebar"] [data-testid="project-header"],',
+      'html[data-dream-pivot-active="1"][data-dream-pivot-optics="1"] [data-testid="conversation-list-sidebar"] [class*="section-header"],',
+      'html[data-dream-pivot-active="1"][data-dream-pivot-optics="1"] [data-testid="aux-pane-split"] > div:last-child [class*="section-header"] {',
+      '  background: transparent !important;',
+      '  background-color: transparent !important;',
+      '}',
+      // Harmonized sidebar row hover & selected pill matching active theme accent
+      'html[data-dream-pivot-active="1"][data-dream-pivot-optics="1"] [data-testid="conversation-row-sidebar"]:hover:not([data-selected="true"]),',
+      'html[data-dream-pivot-active="1"][data-dream-pivot-optics="1"] [data-testid="sidebar-navigation-items"] button:hover,',
+      'html[data-dream-pivot-active="1"][data-dream-pivot-optics="1"] [data-testid="sidebar-navigation-items"] a:hover {',
+      '  background: var(--dp-sb-hover) !important;',
+      '}',
+      'html[data-dream-pivot-active="1"][data-dream-pivot-optics="1"] [data-testid="conversation-row-sidebar"][data-selected="true"],',
+      'html[data-dream-pivot-active="1"][data-dream-pivot-optics="1"] [data-testid="new-conversation-button"] {',
+      '  background: var(--dp-sb-sel) !important;',
+      '  border: 1px solid var(--dp-sb-sel-bd) !important;',
+      '  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;',
+      '}',
+      // Harmonized right-panel search/URL input & section label tones
+      'html[data-dream-pivot-active="1"][data-dream-pivot-optics="1"] [data-testid="aux-pane-split"] > div:last-child input {',
+      '  background: var(--dp-sb-input) !important;',
+      '  border-color: var(--dp-sb-edge) !important;',
+      '}',
+      'html[data-dream-pivot-active="1"][data-dream-pivot-optics="1"] [data-testid="conversation-list-sidebar"] [class*="section-header"] {',
+      '  color: var(--dp-sb-sec-fg) !important;',
       '}',
     ];
 
