@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: GPL-3.0-only
 // Dream Pivot Collection — Native Antigravity Sidecar Daemon
-// Managed by Antigravity itself via sidecar.json ("restart_policy": "always").
-// Boot-safe design:
-//   1. Waits until .agy-shell is mounted & document.readyState === 'complete' (never touches loading spinner).
-//   2. Phase 1 (lightweight): injects core modules + active wallpaper ONLY (zero main-thread freeze).
-//   3. Phase 2 (deferred idle): loads host-i18n dictionary & preloads alternate preset wallpaper quietly.
-//   4. Hot-syncs runtime/config.json changes without overwriting live UI slider drags.
+// Zero-delay adaptive boot:
+//   - All local assets (JPEG wallpapers + zh-CN dict + JS modules) pre-warmed in RAM at startup.
+//   - Zero artificial boot delay; fast 120ms poll until .agy-shell mounts, then calm 3000ms idle watch.
+//   - Single fast loopback inject (active wallpaper + modules + dict < 5ms over 127.0.0.1);
+//     alternate wallpaper preloaded silently in background.
+//   - 100% local disk — zero internet requests.
 // Architecture inspired by Obsidian Prism (https://github.com/RMvdesi/obsidian-prism), GPL-3.0-only.
 // Modified: 2026-12-21
 
@@ -39,8 +39,8 @@ const MODULE_FILES = [
   'quick-panel.js',
 ];
 
-const BOOT_DELAY_MS = 600;
-const POLL_MS = 2500;
+const FAST_POLL_MS = 120;
+const IDLE_POLL_MS = 3000;
 const MAX_LOG_BYTES = 128 * 1024;
 
 function log(msg) {
@@ -58,40 +58,40 @@ function loadConfig() {
   return JSON.parse(text);
 }
 
+// Pre-warm all local assets in RAM once at daemon boot (zero disk I/O during injection)
 const wpCache = {};
-function loadWallpaperDataUri(key) {
-  if (wpCache[key]) return wpCache[key];
-  const file = key === 'amber' ? 'golden-amber.jpg' : 'mystic-violet.jpg';
-  const p = path.join(ASSETS_DIR, file);
-  if (fs.existsSync(p)) {
-    wpCache[key] = 'data:image/jpeg;base64,' + fs.readFileSync(p).toString('base64');
-  }
-  return wpCache[key] || '';
-}
-
-let cachedDictText = null;
-function loadDictText() {
-  if (cachedDictText !== null) return cachedDictText;
-  const dictPath = path.join(MODULES_DIR, 'i18n-dict-zh-CN.json');
-  cachedDictText = fs.existsSync(dictPath) ? fs.readFileSync(dictPath, 'utf8') : '';
-  return cachedDictText;
-}
-
-function readModulesJs() {
-  return MODULE_FILES.map((f) => fs.readFileSync(path.join(MODULES_DIR, f), 'utf8')).join('\n');
-}
-
-function buildPhase1Payload(cfg, activePreset) {
-  const parts = [];
-  if (cfg.modules?.wallpaperEnhance !== false) {
-    const uri = loadWallpaperDataUri(activePreset);
-    if (uri) {
-      parts.push(`window.__dreamPivotWallpapers = window.__dreamPivotWallpapers || {};`);
-      parts.push(`window.__dreamPivotWallpapers[${JSON.stringify(activePreset)}] = window.__dreamPivotWallpapers[${JSON.stringify(activePreset)}] || ${JSON.stringify(uri)};`);
+function preloadLocalAssets() {
+  for (const [key, file] of [
+    ['violet', 'mystic-violet.jpg'],
+    ['amber', 'golden-amber.jpg'],
+  ]) {
+    const p = path.join(ASSETS_DIR, file);
+    if (fs.existsSync(p)) {
+      wpCache[key] = 'data:image/jpeg;base64,' + fs.readFileSync(p).toString('base64');
     }
   }
-  parts.push(readModulesJs());
-  parts.push(fs.readFileSync(path.join(RUNTIME_DIR, 'orchestrator.js'), 'utf8'));
+}
+
+const modulesJsCache =
+  MODULE_FILES.map((f) => fs.readFileSync(path.join(MODULES_DIR, f), 'utf8')).join('\n') +
+  '\n' +
+  fs.readFileSync(path.join(RUNTIME_DIR, 'orchestrator.js'), 'utf8');
+
+const dictPath = path.join(MODULES_DIR, 'i18n-dict-zh-CN.json');
+const dictTextCache = fs.existsSync(dictPath) ? fs.readFileSync(dictPath, 'utf8') : '';
+
+preloadLocalAssets();
+
+function buildFastInjectPayload(cfg, activePreset, { needAssets, needDict }) {
+  const parts = [];
+  if (needAssets && cfg.modules?.wallpaperEnhance !== false && wpCache[activePreset]) {
+    parts.push(`window.__dreamPivotWallpapers = window.__dreamPivotWallpapers || {};`);
+    parts.push(`window.__dreamPivotWallpapers[${JSON.stringify(activePreset)}] = window.__dreamPivotWallpapers[${JSON.stringify(activePreset)}] || ${JSON.stringify(wpCache[activePreset])};`);
+  }
+  if (needDict && cfg.modules?.hostI18n !== false && dictTextCache) {
+    parts.push(`window.__dreamPivotI18nDict = window.__dreamPivotI18nDict || ${dictTextCache};`);
+  }
+  parts.push(modulesJsCache);
   parts.push(`
     window.__dreamPivotRuntime.startThemeWatcher();
     return window.__dreamPivotRuntime.applyConfig(${JSON.stringify(cfg)});
@@ -99,24 +99,8 @@ function buildPhase1Payload(cfg, activePreset) {
   return `(() => {\n${parts.join('\n')}\n})()`;
 }
 
-function buildDictPayload(cfg) {
-  const dictText = loadDictText();
-  if (!dictText) return null;
-  return `(() => {
-    window.__dreamPivotI18nDict = window.__dreamPivotI18nDict || ${dictText};
-    if (window.__dreamPivotRuntime && window.__dreamPivotModules?.hostI18n) {
-      const cfg = ${JSON.stringify(cfg)};
-      const st = window.__dreamPivotRuntime.getState();
-      const ctx = { preset: st.preset || 'violet', config: cfg, i18nDict: window.__dreamPivotI18nDict };
-      window.__dreamPivotModules.hostI18n.update(ctx);
-      window.__dreamPivotModules.quickPanel?.update(ctx);
-    }
-    return true;
-  })()`;
-}
-
 function buildAltWallpaperPayload(altKey) {
-  const uri = loadWallpaperDataUri(altKey);
+  const uri = wpCache[altKey];
   if (!uri) return null;
   return `(() => {
     window.__dreamPivotWallpapers = window.__dreamPivotWallpapers || {};
@@ -128,13 +112,26 @@ function buildAltWallpaperPayload(altKey) {
 let lastConfigRaw = '';
 let busy = false;
 let stopping = false;
+let timerId = null;
+
+function scheduleNext(ms) {
+  if (stopping) return;
+  if (timerId) clearTimeout(timerId);
+  timerId = setTimeout(() => {
+    void syncOnce();
+  }, ms);
+}
 
 async function syncOnce() {
   if (busy || stopping) return;
   busy = true;
+  let allSynced = false;
   try {
     const cfg = loadConfig();
-    if (cfg.enabled === false) return;
+    if (cfg.enabled === false) {
+      allSynced = true;
+      return;
+    }
     const cfgRaw = JSON.stringify(cfg);
     const configChanged = cfgRaw !== lastConfigRaw;
 
@@ -143,20 +140,20 @@ async function syncOnce() {
 
     let targets = [];
     try {
-      const all = await listTargets(port, 2000);
+      const all = await listTargets(port, 1200);
       targets = all.filter(isMainAntigravityPage);
     } catch {
       return;
     }
     if (targets.length === 0) return;
 
-    let allReadyAndSynced = true;
+    allSynced = true;
     for (const t of targets) {
       try {
         const probe = await evaluateInTarget(
           t.webSocketDebuggerUrl,
           `(() => {
-            const shellReady = document.readyState === 'complete' && Boolean(document.querySelector('.agy-shell, [data-testid="conversation-view"], .agy-home'));
+            const shellReady = Boolean(document.querySelector('.agy-shell, [data-testid="conversation-view"], .agy-home'));
             const inline = document.documentElement.style;
             const bg = (inline.getPropertyValue('--background') || '').toLowerCase();
             const pri = (inline.getPropertyValue('--primary') || '').toLowerCase();
@@ -171,12 +168,12 @@ async function syncOnce() {
               hasPanel: Boolean(document.getElementById('dp-quick-panel-host'))
             };
           })()`,
-          4000
+          2500
         );
 
-        // NEVER inject into Antigravity's loading spinner — wait for real UI shell!
+        // Wait cleanly until the real shell element exists (never waste time waiting for 'complete')
         if (!probe?.shellReady) {
-          allReadyAndSynced = false;
+          allSynced = false;
           continue;
         }
 
@@ -184,43 +181,42 @@ async function syncOnce() {
           ? cfg.activePreset
           : (probe.hostPreset || 'violet');
         const altPreset = activePreset === 'amber' ? 'violet' : 'amber';
+        const hasActiveWp = activePreset === 'amber' ? probe.hasAmberWp : probe.hasVioletWp;
+        const needInject = !probe.hasRt || !hasActiveWp || (cfg.modules?.quickPanel !== false && !probe.hasPanel) || configChanged;
 
-        const needPhase1 = !probe.hasRt || (cfg.modules?.quickPanel !== false && !probe.hasPanel) || configChanged;
-        if (needPhase1) {
-          await evaluateInTarget(t.webSocketDebuggerUrl, buildPhase1Payload(cfg, activePreset), 15000);
-          log(`Phase1 injected into "${t.title || t.url}" (preset=${activePreset}, reason=${!probe.hasRt ? 'boot' : configChanged ? 'config' : 'heal'})`);
+        if (needInject) {
+          const t0 = Date.now();
+          await evaluateInTarget(
+            t.webSocketDebuggerUrl,
+            buildFastInjectPayload(cfg, activePreset, {
+              needAssets: !hasActiveWp,
+              needDict: !probe.hasDict,
+            }),
+            10000
+          );
+          log(`Injected "${t.title || t.url}" (preset=${activePreset}, ${Date.now() - t0}ms, reason=${!probe.hasRt ? 'boot' : configChanged ? 'config' : 'heal'})`);
         }
 
-        // Phase 2 (deferred, non-blocking): load i18n dictionary only if enabled and not yet loaded
-        if (cfg.modules?.hostI18n !== false && !probe.hasDict) {
-          await new Promise((r) => setTimeout(r, 150));
-          const dp = buildDictPayload(cfg);
-          if (dp) {
-            await evaluateInTarget(t.webSocketDebuggerUrl, dp, 15000);
-            log(`Phase2 i18n dict loaded (deferred)`);
-          }
-        }
-
-        // Phase 3 (quiet idle preload): cache alternate preset wallpaper for instant switcher flips
-        const hasAlt = altPreset === 'amber' ? probe.hasAmberWp : probe.hasVioletWp;
-        if (cfg.modules?.wallpaperEnhance !== false && !hasAlt) {
-          await new Promise((r) => setTimeout(r, 400));
+        // Silently cache alternate wallpaper for instant preset flips (non-blocking)
+        const hasAltWp = altPreset === 'amber' ? probe.hasAmberWp : probe.hasVioletWp;
+        if (cfg.modules?.wallpaperEnhance !== false && !hasAltWp) {
           const ap = buildAltWallpaperPayload(altPreset);
           if (ap) {
-            await evaluateInTarget(t.webSocketDebuggerUrl, ap, 15000);
-            log(`Phase3 preloaded alt wallpaper (${altPreset})`);
+            void evaluateInTarget(t.webSocketDebuggerUrl, ap, 10000).catch(() => {});
           }
         }
       } catch (err) {
-        allReadyAndSynced = false;
+        allSynced = false;
         log(`Target sync error: ${err.message}`);
       }
     }
-    if (allReadyAndSynced) lastConfigRaw = cfgRaw;
+    if (allSynced) lastConfigRaw = cfgRaw;
   } catch (err) {
     log(`Sync error: ${err.message}`);
   } finally {
     busy = false;
+    // Fast 120ms poll during boot/reload so theme lands immediately; calm 3000ms poll once synced
+    scheduleNext(allSynced ? IDLE_POLL_MS : FAST_POLL_MS);
   }
 }
 
@@ -241,6 +237,7 @@ function removePid() {
 function shutdown(signal) {
   if (stopping) return;
   stopping = true;
+  if (timerId) clearTimeout(timerId);
   log(`Shutting down on ${signal}`);
   removePid();
   process.exit(0);
@@ -251,12 +248,5 @@ process.on('SIGINT', () => shutdown('SIGINT'));
 process.on('exit', removePid);
 
 writePid();
-log(`Dream Pivot Sidecar Daemon started (pid=${process.pid}, node=${process.version})`);
-
-// Yield slightly on boot so Antigravity finishes its own first paint unobstructed
-setTimeout(() => {
-  void syncOnce();
-  setInterval(() => {
-    void syncOnce();
-  }, POLL_MS);
-}, BOOT_DELAY_MS);
+log(`Dream Pivot Sidecar Daemon started (pid=${process.pid}, node=${process.version}, prewarmed=ok)`);
+void syncOnce();

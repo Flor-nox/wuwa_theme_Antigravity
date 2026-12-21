@@ -193,9 +193,9 @@
       startObserver();
     };
     if (typeof global.requestIdleCallback === 'function') {
-      idleHandle = global.requestIdleCallback(run, { timeout: 600 });
+      idleHandle = global.requestIdleCallback(run, { timeout: 120 });
     } else {
-      idleHandle = global.setTimeout(run, 120);
+      idleHandle = global.setTimeout(run, 40);
     }
   }
 
