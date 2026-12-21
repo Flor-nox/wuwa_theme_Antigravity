@@ -6,12 +6,50 @@
 (function (global) {
   'use strict';
 
+  const STORAGE_KEY = 'dream-pivot:config:v1';
   const MODULE_ORDER = ['priorityShield', 'optics', 'wallpaperEnhance', 'hostI18n', 'quickPanel'];
   const mounted = new Set();
   let currentConfig = null;
   let themeWatcher = null;
   let lastPreset = null;
   let lastActive = null;
+
+  function loadSavedConfig() {
+    try {
+      const raw = global.localStorage?.getItem?.(STORAGE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' ? parsed : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function saveConfig(cfg) {
+    try {
+      global.localStorage?.setItem?.(STORAGE_KEY, JSON.stringify(cfg));
+    } catch {}
+  }
+
+  function mergeConfig(base, override) {
+    if (!override) return JSON.parse(JSON.stringify(base));
+    const out = JSON.parse(JSON.stringify(base));
+    if (override.enabled !== undefined) out.enabled = override.enabled;
+    if (override.activePreset !== undefined) out.activePreset = override.activePreset;
+    if (override.modules && typeof override.modules === 'object') {
+      out.modules = Object.assign({}, out.modules, override.modules);
+    }
+    if (override.wallpaper && typeof override.wallpaper === 'object') {
+      out.wallpaper = Object.assign({}, out.wallpaper, override.wallpaper);
+    }
+    if (override.optics && typeof override.optics === 'object') {
+      out.optics = Object.assign({}, out.optics, override.optics);
+    }
+    if (override.i18n && typeof override.i18n === 'object') {
+      out.i18n = Object.assign({}, out.i18n, override.i18n);
+    }
+    return out;
+  }
 
   function readHostVars() {
     // Read inline style directly so our own priorityShield stylesheet never shadows Antigravity's chosen preset
@@ -58,8 +96,15 @@
     }
   }
 
-  function applyConfig(nextConfig) {
-    currentConfig = nextConfig || currentConfig || { enabled: true, modules: {} };
+  function applyConfig(nextConfig, opts = {}) {
+    let resolved = nextConfig || currentConfig || { enabled: true, modules: {} };
+    if (opts.preferSaved) {
+      const saved = loadSavedConfig();
+      if (saved) resolved = mergeConfig(resolved, saved);
+    } else if (opts.persist !== false && nextConfig) {
+      saveConfig(resolved);
+    }
+    currentConfig = resolved;
     const mods = global.__dreamPivotModules || {};
     const enabledGlobal = currentConfig.enabled !== false;
     const themeMatch = isDreamPivotThemeActive(currentConfig);
@@ -144,8 +189,10 @@
   }
 
   global.__dreamPivotRuntime = {
-    version: '1.0.0',
+    version: '1.1.0',
     applyConfig,
+    saveConfig,
+    loadSavedConfig,
     destroyAll,
     getState: () => ({
       active: document.documentElement.getAttribute('data-dream-pivot-active') === '1',

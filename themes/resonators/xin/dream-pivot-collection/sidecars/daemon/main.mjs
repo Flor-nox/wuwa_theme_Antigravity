@@ -82,7 +82,7 @@ const dictTextCache = fs.existsSync(dictPath) ? fs.readFileSync(dictPath, 'utf8'
 
 preloadLocalAssets();
 
-function buildFastInjectPayload(cfg, activePreset, { needAssets, needDict }) {
+function buildFastInjectPayload(cfg, activePreset, { needAssets, needDict, preferSaved = false }) {
   const parts = [];
   if (needAssets && cfg.modules?.wallpaperEnhance !== false && wpCache[activePreset]) {
     parts.push(`window.__dreamPivotWallpapers = window.__dreamPivotWallpapers || {};`);
@@ -94,7 +94,7 @@ function buildFastInjectPayload(cfg, activePreset, { needAssets, needDict }) {
   parts.push(modulesJsCache);
   parts.push(`
     window.__dreamPivotRuntime.startThemeWatcher();
-    return window.__dreamPivotRuntime.applyConfig(${JSON.stringify(cfg)});
+    return window.__dreamPivotRuntime.applyConfig(${JSON.stringify(cfg)}, { preferSaved: ${preferSaved ? 'true' : 'false'} });
   `);
   return `(() => {\n${parts.join('\n')}\n})()`;
 }
@@ -196,6 +196,7 @@ async function syncOnce() {
             buildFastInjectPayload(cfg, activePreset, {
               needAssets: !hasActiveWp,
               needDict: !probe.hasDict,
+              preferSaved: !configChanged || lastConfigRaw === '',
             }),
             10000
           );

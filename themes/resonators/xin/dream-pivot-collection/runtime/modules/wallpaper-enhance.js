@@ -75,9 +75,9 @@
     const preset = ctx.preset === 'amber' ? 'amber' : 'violet';
     const bg = PRESET_BG[preset];
     const wp = ctx.config?.wallpaper || {};
-    const homeOp = clamp(wp.homeOpacity, 0.05, 1, 0.55);
-    const chatOp = clamp(wp.chatOpacity, 0.05, 1, 0.28);
-    const chatScale = clamp(wp.chatScale, 0.60, 1.05, 0.84);
+    const homeOp = clamp(wp.homeOpacity, 0.05, 1, 0.70);
+    const chatOp = clamp(wp.chatOpacity, 0.05, 1, 0.35);
+    const chatScale = clamp(wp.chatScale, 0.60, 1.05, 1.00);
     const chatBlur = clamp(wp.chatBlurPx, 0, 20, 0);
     const home = isHomeView();
     const activeOp = home ? homeOp : chatOp;

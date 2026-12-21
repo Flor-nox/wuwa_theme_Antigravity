@@ -78,10 +78,10 @@
     }
 
     if (!isDragging) {
-      const homeOp = Number(wp.homeOpacity ?? 0.55);
-      const chatOp = Number(wp.chatOpacity ?? 0.28);
-      const chatScale = Number(wp.chatScale ?? 0.84);
-      const compOp = Number(opt.composerOpacity ?? 0.16);
+      const homeOp = Number(wp.homeOpacity ?? 0.70);
+      const chatOp = Number(wp.chatOpacity ?? 0.35);
+      const chatScale = Number(wp.chatScale ?? 1.00);
+      const compOp = Number(opt.composerOpacity ?? 0.30);
       for (const [scope, key, val] of [
         ['wp', 'homeOpacity', homeOp],
         ['wp', 'chatOpacity', chatOp],
@@ -327,19 +327,19 @@
           ).join('')}
           <div class="divider"></div>
           <div class="slider-box">
-            <div class="slider-head"><span>Home 壁纸透明度</span><span class="slider-val" data-val="wp.homeOpacity">55%</span></div>
+            <div class="slider-head"><span>Home 壁纸透明度</span><span class="slider-val" data-val="wp.homeOpacity">70%</span></div>
             <input type="range" min="0.1" max="1" step="0.01" data-wp="homeOpacity" />
           </div>
           <div class="slider-box">
-            <div class="slider-head"><span>对话区壁纸透明度</span><span class="slider-val" data-val="wp.chatOpacity">28%</span></div>
+            <div class="slider-head"><span>对话区壁纸透明度</span><span class="slider-val" data-val="wp.chatOpacity">35%</span></div>
             <input type="range" min="0.06" max="0.85" step="0.01" data-wp="chatOpacity" />
           </div>
           <div class="slider-box">
-            <div class="slider-head"><span>背景图片大小</span><span class="slider-val" data-val="wp.chatScale">84%</span></div>
+            <div class="slider-head"><span>背景图片大小</span><span class="slider-val" data-val="wp.chatScale">100%</span></div>
             <input type="range" min="0.6" max="1.05" step="0.01" data-wp="chatScale" />
           </div>
           <div class="slider-box">
-            <div class="slider-head"><span>输入框透明度</span><span class="slider-val" data-val="opt.composerOpacity">16%</span></div>
+            <div class="slider-head"><span>输入框透明度</span><span class="slider-val" data-val="opt.composerOpacity">30%</span></div>
             <input type="range" min="0" max="0.9" step="0.01" data-opt="composerOpacity" />
           </div>
         </div>
@@ -405,6 +405,7 @@
           if (targetMod && currentCtx.config.modules?.[modName] !== false) {
             targetMod.update?.(currentCtx);
           }
+          global.__dreamPivotRuntime?.saveConfig?.(currentCtx.config);
         });
       });
     };

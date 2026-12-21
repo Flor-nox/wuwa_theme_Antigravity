@@ -9,13 +9,13 @@
     "quickPanel": true
   },
   "wallpaper": {
-    "homeOpacity": 0.55,
-    "chatOpacity": 0.28,
-    "chatScale": 0.84,
+    "homeOpacity": 0.7,
+    "chatOpacity": 0.35,
+    "chatScale": 1,
     "chatBlurPx": 0
   },
   "optics": {
-    "composerOpacity": 0.16,
+    "composerOpacity": 0.3,
     "rimGlow": true,
     "ambientAura": true,
     "smoothMotion": true

@@ -79,7 +79,7 @@
   function buildCss(ctx) {
     const p = PALETTES[ctx.preset] || PALETTES.violet;
     const opt = ctx.config?.optics || {};
-    const compOp = clamp(opt.composerOpacity, 0, 0.95, 0.16);
+    const compOp = clamp(opt.composerOpacity, 0, 0.95, 0.30);
     const rimGlow = opt.rimGlow !== false;
     const ambientAura = opt.ambientAura !== false;
     const smoothMotion = opt.smoothMotion !== false;
