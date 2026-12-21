@@ -53,8 +53,9 @@ foreach ($m in $manifests) {
     $s = Join-Path $srcDir $sub
     $d = Join-Path $dstDir $sub
     if (Test-Path $s) {
-      if (Test-Path $d) { Remove-Item -Path $d -Recurse -Force }
-      Copy-Item -Path $s -Destination $d -Recurse -Force
+      if ($sub -ne 'sidecars' -and (Test-Path $d)) { Remove-Item -Path $d -Recurse -Force }
+      New-Item -ItemType Directory -Force -Path $d | Out-Null
+      Copy-Item -Path (Join-Path $s '*') -Destination $d -Recurse -Force
     }
   }
 
