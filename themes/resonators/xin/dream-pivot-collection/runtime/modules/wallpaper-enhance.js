@@ -162,9 +162,16 @@
         'html[data-dream-pivot-active="1"][data-dream-pivot-wp="1"] body {',
         `  background-color: ${bg.hex} !important;`,
         '}',
-        `html[data-dream-pivot-active="1"][data-dream-pivot-wp="1"] body > div:not(#${BACKDROP_ID}):not(#dp-quick-panel-host):not(#dp-aurora-layer) {`,
+        // Keep ONLY #root above the backdrop — never touch custom-window-controls, portals, dialogs, or tooltips!
+        'html[data-dream-pivot-active="1"][data-dream-pivot-wp="1"] body > #root {',
         '  position: relative;',
         '  z-index: 1;',
+        '}',
+        // Keep the top-right window controls area seamless with the background wallpaper
+        'html[data-dream-pivot-active="1"][data-dream-pivot-wp="1"] [data-testid="window-controls-reserve"],',
+        'html[data-dream-pivot-active="1"][data-dream-pivot-wp="1"] [data-testid="pane-titlebar-toolbar"] > div.relative.flex {',
+        '  background: transparent !important;',
+        '  background-color: transparent !important;',
         '}',
         'html[data-dream-pivot-active="1"][data-dream-pivot-wp="1"] .agy-shell,',
         'html[data-dream-pivot-active="1"][data-dream-pivot-wp="1"] .agy-inset-shell,',
