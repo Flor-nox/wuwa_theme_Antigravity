@@ -10,15 +10,16 @@
   },
   "wallpaper": {
     "homeOpacity": 0.55,
-    "chatOpacity": 0.22,
+    "chatOpacity": 0.28,
+    "chatScale": 0.84,
     "chatBlurPx": 0
   },
   "optics": {
-    "glassBlurPx": 16,
+    "glassBlurPx": 18,
     "rimGlow": true,
     "ambientAura": true,
     "smoothMotion": true,
-    "intensity": 0.72
+    "intensity": 0.8
   },
   "i18n": {
     "locale": "zh-CN",

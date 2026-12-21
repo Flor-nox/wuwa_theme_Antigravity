@@ -12,13 +12,24 @@
   let themeWatcher = null;
   let lastPreset = null;
 
+  function readHostVars() {
+    // Read inline style directly so our own priorityShield stylesheet never shadows Antigravity's chosen preset
+    const inline = document.documentElement.style;
+    let bg = (inline.getPropertyValue('--background') || '').trim().toLowerCase();
+    let pri = (inline.getPropertyValue('--primary') || '').trim().toLowerCase();
+    if (!bg && !pri) {
+      const cs = getComputedStyle(document.documentElement);
+      bg = (cs.getPropertyValue('--background') || '').trim().toLowerCase();
+      pri = (cs.getPropertyValue('--primary') || '').trim().toLowerCase();
+    }
+    return { bg, pri };
+  }
+
   function detectPreset(config) {
     const forced = config?.activePreset;
     if (forced === 'violet' || forced === 'amber') return forced;
     try {
-      const style = getComputedStyle(document.documentElement);
-      const bg = (style.getPropertyValue('--background') || '').trim().toLowerCase();
-      const pri = (style.getPropertyValue('--primary') || '').trim().toLowerCase();
+      const { bg, pri } = readHostVars();
       if (bg.includes('1a1614') || bg.includes('26, 22, 20') || pri.includes('f0b659') || pri.includes('240, 182, 89')) {
         return 'amber';
       }
@@ -32,9 +43,7 @@
   function isDreamPivotThemeActive(config) {
     if (config?.activePreset === 'violet' || config?.activePreset === 'amber') return true;
     try {
-      const style = getComputedStyle(document.documentElement);
-      const bg = (style.getPropertyValue('--background') || '').trim().toLowerCase();
-      const pri = (style.getPropertyValue('--primary') || '').trim().toLowerCase();
+      const { bg, pri } = readHostVars();
       return (
         bg.includes('141526') ||
         bg.includes('20, 21, 38') ||
