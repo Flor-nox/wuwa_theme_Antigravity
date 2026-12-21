@@ -36,9 +36,32 @@ function saveConfig(cfg) {
   fs.writeFileSync(CONFIG_PATH, JSON.stringify(cfg, null, 2) + '\n', 'utf8');
 }
 
-function buildInjectPayload(cfg) {
+const PLUGIN_ROOT = path.dirname(RUNTIME_DIR);
+const ASSETS_DIR = path.join(PLUGIN_ROOT, 'assets');
+
+function loadWallpaperDataUris() {
+  const map = {};
+  for (const [key, file] of [
+    ['violet', 'mystic-violet.jpg'],
+    ['amber', 'golden-amber.jpg'],
+  ]) {
+    const p = path.join(ASSETS_DIR, file);
+    if (fs.existsSync(p)) {
+      map[key] = 'data:image/jpeg;base64,' + fs.readFileSync(p).toString('base64');
+    }
+  }
+  return map;
+}
+
+function buildInjectPayload(cfg, { includeAssets = true, includeDict = true } = {}) {
   const parts = [];
-  if (cfg.modules?.hostI18n !== false) {
+  if (includeAssets && cfg.modules?.wallpaperEnhance !== false) {
+    const wpMap = loadWallpaperDataUris();
+    if (Object.keys(wpMap).length > 0) {
+      parts.push(`window.__dreamPivotWallpapers = window.__dreamPivotWallpapers || ${JSON.stringify(wpMap)};`);
+    }
+  }
+  if (includeDict && cfg.modules?.hostI18n !== false) {
     const dictPath = path.join(MODULES_DIR, 'i18n-dict-zh-CN.json');
     if (fs.existsSync(dictPath)) {
       const dictJson = fs.readFileSync(dictPath, 'utf8');
