@@ -347,6 +347,12 @@
     destroy() {
       unbindPointerRim();
       removeAuroraLayer();
+      const comp = document.querySelector('.surface-composer-card');
+      if (comp) {
+        comp.style.removeProperty('--dp-ptr-x');
+        comp.style.removeProperty('--dp-ptr-y');
+        comp.style.removeProperty('--dp-ptr-alpha');
+      }
       document.documentElement.removeAttribute('data-dream-pivot-optics');
       const el = document.getElementById(STYLE_ID);
       if (el) el.remove();

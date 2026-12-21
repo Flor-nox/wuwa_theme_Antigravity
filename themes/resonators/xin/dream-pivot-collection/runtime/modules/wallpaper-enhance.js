@@ -179,6 +179,12 @@
         'html[data-dream-pivot-active="1"][data-dream-pivot-wp="1"] [data-testid="conversation-view"] > div {',
         '  background-color: transparent !important;',
         '  background-image: none !important;',
+        '}',
+        // Remove the 48px pointer-events-none bottom fade bar (linear-gradient to solid bg) directly above composer
+        'html[data-dream-pivot-active="1"][data-dream-pivot-wp="1"] [data-testid="conversation-view"] div.absolute.bottom-0.z-10.pointer-events-none {',
+        '  background: none !important;',
+        '  background-image: none !important;',
+        '  display: none !important;',
         '}'
       );
     }
