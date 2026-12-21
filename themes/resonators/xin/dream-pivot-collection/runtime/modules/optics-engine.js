@@ -179,9 +179,19 @@
       '  background: var(--dp-sb-right) !important;',
       '  box-shadow: inset 1px 0 0 var(--dp-sb-edge) !important;',
       '}',
-      'html[data-dream-pivot-active="1"][data-dream-pivot-optics="1"] [data-testid="aux-pane-split"] > div:last-child .bg-sidebar {',
+      // Clear inner opaque slab wrappers inside right aux sidebar (incl. .flex-grow.basis-0.overflow-hidden!) so gradient shines cleanly
+      'html[data-dream-pivot-active="1"][data-dream-pivot-optics="1"] [data-testid="aux-pane-split"] > div:last-child .bg-sidebar,',
+      'html[data-dream-pivot-active="1"][data-dream-pivot-optics="1"] [data-testid="aux-pane-split"] > div:last-child .bg-background,',
+      'html[data-dream-pivot-active="1"][data-dream-pivot-optics="1"] [data-testid="aux-pane-split"] > div:last-child .flex-grow.basis-0.overflow-hidden {',
       '  background: transparent !important;',
       '  background-color: transparent !important;',
+      '}',
+      // Top tab bar divider inside right aux sidebar
+      'html[data-dream-pivot-active="1"][data-dream-pivot-optics="1"] [data-testid="aux-pane-split"] > div:last-child [data-testid="side-panel-tab-strip-scroller"] {',
+      '  background: transparent !important;',
+      '}',
+      'html[data-dream-pivot-active="1"][data-dream-pivot-optics="1"] [data-testid="aux-pane-split"] > div:last-child .border-b {',
+      '  border-bottom-color: var(--dp-sb-edge) !important;',
       '}',
       // Clear inner opaque slab headers inside BOTH sidebars so the gradient flows continuously
       'html[data-dream-pivot-active="1"][data-dream-pivot-optics="1"] [data-testid="conversation-list-sidebar"],',
