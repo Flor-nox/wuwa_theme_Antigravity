@@ -1,0 +1,57 @@
+{
+  "id": "dream-pivot-golden-amber",
+  "label": "Dream Pivot - Golden Amber",
+  "mode": "dark",
+  "seeds": {
+    "background": "#1A1614",
+    "foreground": "#F4ECE2",
+    "primary": "#F0B659",
+    "primaryForeground": "#1A1614",
+    "codeForeground": "#F5CB82",
+    "sidebar": "#14110F",
+    "card": "#26201C",
+    "homeGlow": "#F0B65938",
+    "border": "#E8D4B824",
+    "cardBorder": "#F0B6592E",
+    "link": "#F5C675",
+    "success": "#96C999",
+    "warning": "#F2BD60",
+    "error": "#F39284",
+    "sidebarStrong": "#100D0B",
+    "cardStrong": "#211B18",
+    "borderStrong": "#E8D4B83D",
+    "cardBorderStrong": "#F0B65952"
+  },
+  "syntax": {
+    "comment": "#A89B8F",
+    "punctuation": "#C7BAB0",
+    "property": "#F2C06E",
+    "deleted": "#F39486",
+    "inserted": "#98C79B",
+    "tag": "#F39982",
+    "constant": "#F5C97B",
+    "number": "#F09475",
+    "string": "#9ECAA0",
+    "attrName": "#EBB562",
+    "builtin": "#8CC4B2",
+    "operator": "#E89275",
+    "variable": "#F4ECE2",
+    "attrValue": "#9ECAA0",
+    "keyword": "#F39A7E",
+    "function": "#F4BE66",
+    "className": "#F7D28B",
+    "regex": "#E89C82"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/golden-amber.jpg",
+      "rendering": "auto",
+      "opacity": 0.18
+    },
+    "chat": {
+      "src": "assets/golden-amber.jpg",
+      "rendering": "auto",
+      "opacity": 0.18
+    }
+  }
+}

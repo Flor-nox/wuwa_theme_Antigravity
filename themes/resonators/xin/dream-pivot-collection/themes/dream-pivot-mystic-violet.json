@@ -1,0 +1,57 @@
+{
+  "id": "dream-pivot-mystic-violet",
+  "label": "Dream Pivot - Mystic Violet",
+  "mode": "dark",
+  "seeds": {
+    "background": "#141526",
+    "foreground": "#ECEEF9",
+    "primary": "#E86A78",
+    "primaryForeground": "#141526",
+    "codeForeground": "#F2A8B4",
+    "sidebar": "#101120",
+    "card": "#1D1F36",
+    "homeGlow": "#E86A7838",
+    "border": "#B5B8E824",
+    "cardBorder": "#D8A4E82E",
+    "link": "#9CC8FF",
+    "success": "#7EDEA8",
+    "warning": "#F5C46F",
+    "error": "#F78C99",
+    "sidebarStrong": "#0D0E1B",
+    "cardStrong": "#191B30",
+    "borderStrong": "#B5B8E83D",
+    "cardBorderStrong": "#E86A7852"
+  },
+  "syntax": {
+    "comment": "#8E93B8",
+    "punctuation": "#B5B8D4",
+    "property": "#9CC8FF",
+    "deleted": "#F68C99",
+    "inserted": "#86DFAF",
+    "tag": "#F58E9D",
+    "constant": "#D8A4E8",
+    "number": "#F2A6B8",
+    "string": "#A6D5FA",
+    "attrName": "#C7A9F5",
+    "builtin": "#8CD3F5",
+    "operator": "#F08CA0",
+    "variable": "#E6E9F8",
+    "attrValue": "#A6D5FA",
+    "keyword": "#D39BF2",
+    "function": "#99C2FF",
+    "className": "#E6B8FF",
+    "regex": "#F499AB"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/mystic-violet.jpg",
+      "rendering": "auto",
+      "opacity": 0.2
+    },
+    "chat": {
+      "src": "assets/mystic-violet.jpg",
+      "rendering": "auto",
+      "opacity": 0.2
+    }
+  }
+}

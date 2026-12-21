@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <clipPath id="shield">
+      <circle cx="128" cy="128" r="102" />
+    </clipPath>
+    <linearGradient id="bgLeft" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1D1F36" />
+      <stop offset="100%" stop-color="#141526" />
+    </linearGradient>
+    <linearGradient id="bgRight" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2B221B" />
+      <stop offset="100%" stop-color="#1A1614" />
+    </linearGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#D8A4E8" />
+      <stop offset="48%" stop-color="#E86A78" />
+      <stop offset="52%" stop-color="#F0B659" />
+      <stop offset="100%" stop-color="#F7D28B" />
+    </linearGradient>
+    <linearGradient id="coreLeft" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#E6B8FF" />
+      <stop offset="55%" stop-color="#E86A78" />
+      <stop offset="100%" stop-color="#9CC8FF" />
+    </linearGradient>
+    <linearGradient id="coreRight" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#F7D28B" />
+      <stop offset="55%" stop-color="#F0B659" />
+      <stop offset="100%" stop-color="#9ECAA0" />
+    </linearGradient>
+    <radialGradient id="glowLeft" cx="0.38" cy="0.45" r="0.5">
+      <stop offset="0%" stop-color="#E86A78" stop-opacity="0.42" />
+      <stop offset="100%" stop-color="#141526" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="glowRight" cx="0.62" cy="0.45" r="0.5">
+      <stop offset="0%" stop-color="#F0B659" stop-opacity="0.40" />
+      <stop offset="100%" stop-color="#1A1614" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <g clip-path="url(#shield)">
+    <rect x="26" y="26" width="102" height="204" fill="url(#bgLeft)" />
+    <rect x="128" y="26" width="102" height="204" fill="url(#bgRight)" />
+    <rect x="26" y="26" width="102" height="204" fill="url(#glowLeft)" />
+    <rect x="128" y="26" width="102" height="204" fill="url(#glowRight)" />
+
+    <polygon points="128,60 80,128 128,196" fill="url(#coreLeft)" opacity="0.94" />
+    <polygon points="128,60 176,128 128,196" fill="url(#coreRight)" opacity="0.94" />
+
+    <polygon points="128,84 100,128 128,172" fill="#141526" opacity="0.52" />
+    <polygon points="128,84 156,128 128,172" fill="#1A1614" opacity="0.52" />
+
+    <polygon points="128,100 112,128 128,156" fill="#ECEEF9" opacity="0.92" />
+    <polygon points="128,100 144,128 128,156" fill="#FFF3DC" opacity="0.92" />
+
+    <line x1="128" y1="26" x2="128" y2="230" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2" />
+  </g>
+
+  <circle cx="128" cy="128" r="102" fill="none" stroke="url(#ring)" stroke-width="6" />
+  <circle cx="128" cy="52" r="5" fill="#F4ECE2" />
+  <circle cx="128" cy="204" r="4" fill="#E86A78" />
+</svg>

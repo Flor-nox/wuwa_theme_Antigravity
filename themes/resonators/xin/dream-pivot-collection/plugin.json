@@ -1,0 +1,13 @@
+{
+  "name": "dream-pivot-collection",
+  "displayName": "Dream Pivot Collection（梦枢心相）",
+  "description": "鸣潮 3.7 OST《梦枢心相由心生》双预设复合主题插件：提供 Mystic Violet（深靛紫 + 绯红微光）与 Golden Amber（深暖棕 + 琥珀金）两套高对比度护眼暗色主题及居中铺满壁纸。",
+  "version": "1.0.0",
+  "repository": "https://github.com/Flor-nox/wuwa_theme_Antigravity",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "对比 Dream Pivot 两套主题预设的配色与对比度",
+    "调整 Dream Pivot 主题壁纸在 Home 与对话区的透明度遮罩",
+    "检查 Dream Pivot Collection 与其他 UI 插件是否存在样式冲突"
+  ]
+}
