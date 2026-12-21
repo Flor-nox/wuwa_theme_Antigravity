@@ -15,11 +15,10 @@
     "chatBlurPx": 0
   },
   "optics": {
-    "glassBlurPx": 18,
+    "composerOpacity": 0.16,
     "rimGlow": true,
     "ambientAura": true,
-    "smoothMotion": true,
-    "intensity": 0.8
+    "smoothMotion": true
   },
   "i18n": {
     "locale": "zh-CN",

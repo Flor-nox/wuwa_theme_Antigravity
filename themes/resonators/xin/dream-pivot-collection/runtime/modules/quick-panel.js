@@ -3,7 +3,7 @@
 // Shadow DOM isolated floating toggle panel (Alt+Shift+D) with:
 //   - Instant preset switcher (Mystic Violet / Golden Amber / Auto)
 //   - Zero layout shift right-anchored toggle pill
-//   - Smooth native range sliders (Home opacity / Chat opacity / Character height framing)
+//   - Smooth live sliders (Home opacity / Chat opacity / Background image size / Composer opacity)
 //   - Clean compact UI (open-source notices preserved in LICENSE, NOTICE, and README.md)
 // Modified: 2026-12-21
 
@@ -20,15 +20,15 @@
 
   const MODULE_META = [
     { key: 'priorityShield', label: '主题优先级锁定', desc: '防止其他插件覆盖本主题配色与壁纸' },
-    { key: 'optics', label: '梦枢流动光学', desc: '旋转棱镜流光、鼠标折射与极光光晕' },
-    { key: 'wallpaperEnhance', label: '壁纸增强', desc: '无缝柔边背景与人物独立构图' },
+    { key: 'optics', label: '梦枢边缘流光', desc: '随鼠标位置局部点亮晶体边框' },
+    { key: 'wallpaperEnhance', label: '壁纸增强', desc: '无缝柔边背景与独立透明度调节' },
     { key: 'hostI18n', label: '内嵌汉化', desc: '无损可回退中文界面翻译' },
   ];
 
   function accentFor(preset) {
     return preset === 'amber'
-      ? { primary: '#F0B659', bg: 'rgba(26, 22, 20, 0.90)', border: 'rgba(240, 182, 89, 0.34)', fg: '#F4ECE2', muted: '#C7BAB0' }
-      : { primary: '#E86A78', bg: 'rgba(20, 21, 38, 0.90)', border: 'rgba(216, 164, 232, 0.34)', fg: '#ECEEF9', muted: '#B5B8D4' };
+      ? { primary: '#F0B659', bg: 'rgba(26, 22, 20, 0.92)', border: 'rgba(240, 182, 89, 0.34)', fg: '#F4ECE2', muted: '#C7BAB0' }
+      : { primary: '#E86A78', bg: 'rgba(20, 21, 38, 0.92)', border: 'rgba(216, 164, 232, 0.34)', fg: '#ECEEF9', muted: '#B5B8D4' };
   }
 
   function applyThemeVars(pal) {
@@ -48,6 +48,7 @@
     const cfg = currentCtx.config || {};
     const mods = cfg.modules || {};
     const wp = cfg.wallpaper || {};
+    const opt = cfg.optics || {};
     const activePref = cfg.activePreset || 'auto';
     const i18nState = document.documentElement.getAttribute('data-dream-pivot-i18n') || 'off';
     const presetTitle = preset === 'amber' ? 'Golden Amber · 琥珀暖金' : 'Mystic Violet · 幽夜靛紫';
@@ -80,15 +81,17 @@
       const homeOp = Number(wp.homeOpacity ?? 0.55);
       const chatOp = Number(wp.chatOpacity ?? 0.28);
       const chatScale = Number(wp.chatScale ?? 0.84);
-      for (const [key, val, fmt] of [
-        ['homeOpacity', homeOp, `${Math.round(homeOp * 100)}%`],
-        ['chatOpacity', chatOp, `${Math.round(chatOp * 100)}%`],
-        ['chatScale', chatScale, `${Math.round(chatScale * 100)}%`],
+      const compOp = Number(opt.composerOpacity ?? 0.16);
+      for (const [scope, key, val] of [
+        ['wp', 'homeOpacity', homeOp],
+        ['wp', 'chatOpacity', chatOp],
+        ['wp', 'chatScale', chatScale],
+        ['opt', 'composerOpacity', compOp],
       ]) {
-        const inp = shadow.querySelector(`input[data-wp="${key}"]`);
-        const lbl = shadow.querySelector(`[data-wp-val="${key}"]`);
+        const inp = shadow.querySelector(`input[data-${scope}="${key}"]`);
+        const lbl = shadow.querySelector(`[data-val="${scope}.${key}"]`);
         if (inp) inp.value = String(val);
-        if (lbl) lbl.textContent = fmt;
+        if (lbl) lbl.textContent = `${Math.round(val * 100)}%`;
       }
     }
   }
@@ -136,7 +139,6 @@
           cursor: pointer;
           white-space: nowrap;
           box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
-          backdrop-filter: blur(14px);
           transition: border-color 140ms ease, filter 140ms ease;
           user-select: none;
         }
@@ -158,7 +160,6 @@
           border-radius: 14px;
           border: 1px solid var(--dp-qp-border);
           background: var(--dp-qp-bg);
-          backdrop-filter: blur(20px) saturate(135%);
           box-shadow: 0 18px 46px rgba(0, 0, 0, 0.58);
           box-sizing: border-box;
         }
@@ -326,16 +327,20 @@
           ).join('')}
           <div class="divider"></div>
           <div class="slider-box">
-            <div class="slider-head"><span>Home 壁纸透明度</span><span class="slider-val" data-wp-val="homeOpacity">55%</span></div>
+            <div class="slider-head"><span>Home 壁纸透明度</span><span class="slider-val" data-val="wp.homeOpacity">55%</span></div>
             <input type="range" min="0.1" max="1" step="0.01" data-wp="homeOpacity" />
           </div>
           <div class="slider-box">
-            <div class="slider-head"><span>对话区壁纸透明度</span><span class="slider-val" data-wp-val="chatOpacity">28%</span></div>
+            <div class="slider-head"><span>对话区壁纸透明度</span><span class="slider-val" data-val="wp.chatOpacity">28%</span></div>
             <input type="range" min="0.06" max="0.85" step="0.01" data-wp="chatOpacity" />
           </div>
           <div class="slider-box">
-            <div class="slider-head"><span>人物构图高度（防遮手）</span><span class="slider-val" data-wp-val="chatScale">84%</span></div>
+            <div class="slider-head"><span>背景图片大小</span><span class="slider-val" data-val="wp.chatScale">84%</span></div>
             <input type="range" min="0.6" max="1.05" step="0.01" data-wp="chatScale" />
+          </div>
+          <div class="slider-box">
+            <div class="slider-head"><span>输入框透明度</span><span class="slider-val" data-val="opt.composerOpacity">16%</span></div>
+            <input type="range" min="0" max="0.9" step="0.01" data-opt="composerOpacity" />
           </div>
         </div>
         <button type="button" class="pill" data-act="toggle" title="梦枢心相快捷开关 (Alt+Shift+D)">
@@ -359,7 +364,6 @@
       syncDomState();
     });
 
-    // Instant preset switcher: swaps wallpaper, optics aurora, prism rim, and theme tokens immediately
     shadow.querySelectorAll('.preset-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         const nextPreset = btn.getAttribute('data-preset-btn') || 'auto';
@@ -379,29 +383,34 @@
       });
     });
 
-    shadow.querySelectorAll('input[data-wp]').forEach((input) => {
-      const startDrag = () => { isDragging = true; };
-      const endDrag = () => { isDragging = false; };
-      input.addEventListener('pointerdown', startDrag);
-      input.addEventListener('mousedown', startDrag);
-      input.addEventListener('pointerup', endDrag);
-      input.addEventListener('pointercancel', endDrag);
-      input.addEventListener('mouseup', endDrag);
-      input.addEventListener('change', endDrag);
-      input.addEventListener('input', (ev) => {
-        const key = ev.target.getAttribute('data-wp');
-        const val = Number(ev.target.value);
-        if (!Number.isFinite(val)) return;
-        currentCtx.config.wallpaper = currentCtx.config.wallpaper || {};
-        currentCtx.config.wallpaper[key] = val;
-        const valEl = shadow.querySelector(`[data-wp-val="${key}"]`);
-        if (valEl) valEl.textContent = `${Math.round(val * 100)}%`;
-        const wpMod = global.__dreamPivotModules?.wallpaperEnhance;
-        if (wpMod && currentCtx.config.modules?.wallpaperEnhance !== false) {
-          wpMod.update?.(currentCtx);
-        }
+    const bindSmoothSlider = (sel, scope, sectionKey, modName) => {
+      shadow.querySelectorAll(sel).forEach((input) => {
+        const startDrag = () => { isDragging = true; };
+        const endDrag = () => { isDragging = false; };
+        input.addEventListener('pointerdown', startDrag);
+        input.addEventListener('mousedown', startDrag);
+        input.addEventListener('pointerup', endDrag);
+        input.addEventListener('pointercancel', endDrag);
+        input.addEventListener('mouseup', endDrag);
+        input.addEventListener('change', endDrag);
+        input.addEventListener('input', (ev) => {
+          const key = ev.target.getAttribute(`data-${scope}`);
+          const val = Number(ev.target.value);
+          if (!Number.isFinite(val)) return;
+          currentCtx.config[sectionKey] = currentCtx.config[sectionKey] || {};
+          currentCtx.config[sectionKey][key] = val;
+          const lbl = shadow.querySelector(`[data-val="${scope}.${key}"]`);
+          if (lbl) lbl.textContent = `${Math.round(val * 100)}%`;
+          const targetMod = global.__dreamPivotModules?.[modName];
+          if (targetMod && currentCtx.config.modules?.[modName] !== false) {
+            targetMod.update?.(currentCtx);
+          }
+        });
       });
-    });
+    };
+
+    bindSmoothSlider('input[data-wp]', 'wp', 'wallpaper', 'wallpaperEnhance');
+    bindSmoothSlider('input[data-opt]', 'opt', 'optics', 'optics');
 
     syncDomState();
   }
