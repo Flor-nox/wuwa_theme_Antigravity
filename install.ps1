@@ -49,7 +49,7 @@ foreach ($m in $manifests) {
     }
   }
 
-  foreach ($sub in @('themes', 'assets')) {
+  foreach ($sub in @('themes', 'assets', 'sidecars')) {
     $s = Join-Path $srcDir $sub
     $d = Join-Path $dstDir $sub
     if (Test-Path $s) {

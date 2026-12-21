@@ -29,9 +29,10 @@ wuwa_theme_Antigravity/
                 ├── plugin.json             # 原生主题插件清单（零依赖独立可用）
                 ├── README.md
                 ├── themes/                 # 两套暗色预设 JSON
-                ├── assets/                 # logo.svg 与 3200×1800 壁纸原图
+                ├── assets/                 # logo.svg 与 2560×1440 壁纸原图
                 ├── docs/preview.jpeg
-                └── runtime/                # 可选内嵌增强引擎（模块隔离 + 独立开关 + 无损回退）
+                ├── sidecars/daemon/        # 原生 Sidecar 自启守护进程（restart_policy: always）
+                └── runtime/                # 模块化增强引擎（模块隔离 + 独立开关 + 无损回退）
 ```
 
 ---
@@ -83,7 +84,17 @@ cd wuwa_theme_Antigravity
 chmod +x ./install.sh && ./install.sh
 ```
 
-### 启用可选内嵌增强引擎（需 Node.js ≥ 18）
+### 原生 Sidecar 自动启动与管理（推荐 · 永久生效，重启不丢失）
+
+插件已内置官方规格的 **`sidecars/daemon/sidecar.json`（`"restart_policy": "always"`）**：
+
+- 首次安装或更新后，打开 Antigravity **Customizations → Dream Pivot Collection** 启用一次插件即可；
+- 之后**每次启动或重启 Antigravity、按 `Ctrl+R` 刷新窗口**，后台守护进程都会自动拉起并挂载壁纸、局部边缘流光、汉化与右下角「梦枢」面板；
+- 停用或卸载插件时，后台进程也会随插件自动停止。
+
+> **新电脑提示**：增强引擎通过 Antigravity 本地调试端口（`DevToolsActivePort`）挂载。若新电脑尚未启用该端口，只需在 Antigravity 快捷方式启动参数末尾加上 `--remote-debugging-port=0` 即可。
+
+### 手动命令行控制（可选，需 Node.js ≥ 18）
 
 ```bash
 # 进入已安装插件目录的 runtime（Windows 示例）

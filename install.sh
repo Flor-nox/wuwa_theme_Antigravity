@@ -40,7 +40,7 @@ while IFS= read -r manifest; do
       cp -f "${src_dir}/${doc}" "${dst_dir}/"
     fi
   done
-  for sub in themes assets; do
+  for sub in themes assets sidecars; do
     if [[ -d "${src_dir}/${sub}" ]]; then
       rm -rf "${dst_dir}/${sub}"
       cp -R "${src_dir}/${sub}" "${dst_dir}/${sub}"

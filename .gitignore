@@ -8,3 +8,4 @@ desktop.ini
 **/runtime/config.json
 **/runtime/.daemon.pid
 **/runtime/daemon.log
+**/sidecars/daemon/daemon.log

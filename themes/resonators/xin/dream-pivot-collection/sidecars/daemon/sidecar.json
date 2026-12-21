@@ -1,0 +1,9 @@
+{
+  "command": "node",
+  "args": [
+    "main.mjs"
+  ],
+  "restart_policy": "always",
+  "display_name": "Dream Pivot Daemon",
+  "description": "Auto-starts Dream Pivot Collection wallpaper backdrop, pointer-localized prism rim optics, Chinese UI localization, and quick toggle panel across Antigravity restarts."
+}
