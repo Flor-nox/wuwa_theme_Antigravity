@@ -11,6 +11,7 @@
   let currentConfig = null;
   let themeWatcher = null;
   let lastPreset = null;
+  let lastActive = null;
 
   function readHostVars() {
     // Read inline style directly so our own priorityShield stylesheet never shadows Antigravity's chosen preset
@@ -66,6 +67,7 @@
     const active = enabledGlobal && (themeMatch || currentConfig.forceWhenOtherTheme === true);
     const preset = detectPreset(currentConfig);
     lastPreset = preset;
+    lastActive = active;
 
     if (active) {
       document.documentElement.setAttribute('data-dream-pivot-active', '1');
@@ -113,7 +115,8 @@
     themeWatcher = new MutationObserver(() => {
       if (!currentConfig) return;
       const next = detectPreset(currentConfig);
-      if (next !== lastPreset) {
+      const nextActive = currentConfig.enabled !== false && (isDreamPivotThemeActive(currentConfig) || currentConfig.forceWhenOtherTheme === true);
+      if (next !== lastPreset || nextActive !== lastActive) {
         applyConfig(currentConfig);
       }
     });

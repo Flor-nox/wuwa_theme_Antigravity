@@ -175,6 +175,8 @@
         '}',
         'html[data-dream-pivot-active="1"][data-dream-pivot-wp="1"] .agy-shell,',
         'html[data-dream-pivot-active="1"][data-dream-pivot-wp="1"] .agy-inset-shell,',
+        'html[data-dream-pivot-active="1"][data-dream-pivot-wp="1"] .agy-sheet,',
+        'html[data-dream-pivot-active="1"][data-dream-pivot-wp="1"] .agy-home,',
         'html[data-dream-pivot-active="1"][data-dream-pivot-wp="1"] .browser-hole-opaque > .flex-1.min-h-0.flex.flex-col,',
         'html[data-dream-pivot-active="1"][data-dream-pivot-wp="1"] [data-main-content-body],',
         'html[data-dream-pivot-active="1"][data-dream-pivot-wp="1"] .surface-composer {',

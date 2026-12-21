@@ -158,10 +158,14 @@ async function syncOnce() {
             const bg = (inline.getPropertyValue('--background') || '').toLowerCase();
             const pri = (inline.getPropertyValue('--primary') || '').toLowerCase();
             const hostPreset = (bg.includes('1a1614') || pri.includes('f0b659')) ? 'amber' : 'violet';
+            const isDpHost = bg.includes('141526') || bg.includes('1a1614') || pri.includes('e86a78') || pri.includes('f0b659');
             return {
               shellReady,
               hostPreset,
+              isDpHost,
+              hasHostTheme: Boolean(bg || pri),
               hasRt: Boolean(window.__dreamPivotRuntime && window.__dreamPivotModules?.wallpaperEnhance),
+              isActive: document.documentElement.getAttribute('data-dream-pivot-active') === '1',
               hasVioletWp: Boolean(window.__dreamPivotWallpapers?.violet),
               hasAmberWp: Boolean(window.__dreamPivotWallpapers?.amber),
               hasDict: Boolean(window.__dreamPivotI18nDict),
@@ -171,18 +175,19 @@ async function syncOnce() {
           2500
         );
 
-        // Wait cleanly until the real shell element exists (never waste time waiting for 'complete')
-        if (!probe?.shellReady) {
+        // Wait cleanly until the real shell element AND host theme vars exist
+        if (!probe?.shellReady || (!probe?.hasHostTheme && cfg.activePreset === 'auto')) {
           allSynced = false;
           continue;
         }
 
+        const shouldBeActive = cfg.activePreset === 'violet' || cfg.activePreset === 'amber' || probe.isDpHost;
         const activePreset = (cfg.activePreset === 'violet' || cfg.activePreset === 'amber')
           ? cfg.activePreset
           : (probe.hostPreset || 'violet');
         const altPreset = activePreset === 'amber' ? 'violet' : 'amber';
         const hasActiveWp = activePreset === 'amber' ? probe.hasAmberWp : probe.hasVioletWp;
-        const needInject = !probe.hasRt || !hasActiveWp || (cfg.modules?.quickPanel !== false && !probe.hasPanel) || configChanged;
+        const needInject = !probe.hasRt || (shouldBeActive && !probe.isActive) || (shouldBeActive && !hasActiveWp) || (cfg.modules?.quickPanel !== false && !probe.hasPanel) || configChanged;
 
         if (needInject) {
           const t0 = Date.now();
