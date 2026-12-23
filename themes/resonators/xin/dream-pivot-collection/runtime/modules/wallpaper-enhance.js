@@ -15,6 +15,7 @@
   const SCRIM_ID = 'dp-wallpaper-scrim';
   let navWatcher = null;
   let lastPath = '';
+  let lastHome = null;
   let currentCtx = null;
 
   const PRESET_BG = {
@@ -81,9 +82,9 @@
     const chatBlur = clamp(wp.chatBlurPx, 0, 20, 0);
     const home = isHomeView();
     const activeOp = home ? homeOp : chatOp;
-    const activeBlur = home ? 0 : chatBlur;
-    const fgHeightPct = home ? 95 : Math.round(chatScale * 100);
-    const fgTopPx = home ? 0 : 12;
+    const activeBlur = chatBlur;
+    const fgHeightPct = Math.round(chatScale * 100);
+    const fgTopPx = 12;
 
     const lines = [
       'html[data-dream-pivot-active="1"][data-dream-pivot-wp="1"] {',
@@ -221,6 +222,7 @@
     document.documentElement.setAttribute('data-dream-pivot-wp-mode', useBackdrop ? 'backdrop' : 'native');
     ensureStyle(buildCss(ctx, useBackdrop));
     lastPath = location.pathname || '/';
+    lastHome = isHomeView();
   }
 
   function startNavWatcher() {
@@ -228,8 +230,9 @@
     navWatcher = setInterval(() => {
       if (!currentCtx) return;
       const p = location.pathname || '/';
-      if (p !== lastPath) render(currentCtx);
-    }, 600);
+      const h = isHomeView();
+      if (p !== lastPath || h !== lastHome) render(currentCtx);
+    }, 250);
   }
 
   const mod = {
